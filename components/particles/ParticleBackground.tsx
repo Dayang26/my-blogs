@@ -4,10 +4,27 @@ import { useRef, useEffect } from 'react'
 import { initRenderer, type RendererContext } from './renderer'
 import type { ParticleMode } from './config'
 
-export function ParticleBackground({ mode = 'flock' }: { mode?: ParticleMode }) {
+type ParticleBackgroundProps = {
+  mode?: ParticleMode
+  particlesEnabled?: boolean
+  replaySignal?: number
+  onTitleReady?: () => void
+}
+
+export function ParticleBackground({
+  mode = 'flock',
+  particlesEnabled = false,
+  replaySignal = 0,
+  onTitleReady,
+}: ParticleBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const ctxRef = useRef<RendererContext | null>(null)
+  const onTitleReadyRef = useRef(onTitleReady)
+
+  useEffect(() => {
+    onTitleReadyRef.current = onTitleReady
+  }, [onTitleReady])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -21,8 +38,9 @@ export function ParticleBackground({ mode = 'flock' }: { mode?: ParticleMode }) 
     syncViewportWidth()
     window.addEventListener('resize', syncViewportWidth)
 
-    // 仅初始化一次；mode 变更由下方 effect 处理，避免重建 WebGL context
-    ctxRef.current = initRenderer(canvas, container)
+    ctxRef.current = initRenderer(canvas, container, {
+      onTitleReady: () => onTitleReadyRef.current?.(),
+    })
 
     return () => {
       window.removeEventListener('resize', syncViewportWidth)
@@ -32,25 +50,31 @@ export function ParticleBackground({ mode = 'flock' }: { mode?: ParticleMode }) 
   }, [])
 
   useEffect(() => {
-    if (ctxRef.current) {
-      ctxRef.current.setMode(mode)
-    }
+    ctxRef.current?.setParticlesEnabled(particlesEnabled)
+  }, [particlesEnabled])
+
+  useEffect(() => {
+    ctxRef.current?.setMode(mode)
   }, [mode])
+
+  useEffect(() => {
+    if (replaySignal > 0) {
+      ctxRef.current?.replayWipe()
+    }
+  }, [replaySignal])
 
   return (
     <div
       ref={containerRef}
-      className="absolute top-0 h-full overflow-hidden"
+      className="pointer-events-none absolute top-0 h-full overflow-hidden"
       style={{
         left: '50%',
         transform: 'translateX(-50%)',
-        pointerEvents: 'none',
       }}
     >
       <canvas
         ref={canvasRef}
-        className="block h-full w-full"
-        style={{ pointerEvents: 'auto' }}
+        className="pointer-events-none block h-full w-full"
       />
     </div>
   )

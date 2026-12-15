@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, Inter, JetBrains_Mono, Newsreader } from "next/font/google";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
@@ -20,6 +20,12 @@ const inter = Inter({
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
+});
+
+const newsreader = Newsreader({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -69,7 +75,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body
-        className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} antialiased relative min-h-screen bg-[var(--bg)] text-[var(--text-primary)] selection:bg-[var(--accent-subtle)] selection:text-[var(--accent)]`}
+        className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} ${newsreader.variable} antialiased relative min-h-screen bg-[var(--bg)] text-[var(--text-primary)] selection:bg-[var(--accent-subtle)] selection:text-[var(--accent)]`}
       >
         <ThemeProvider>
           {/* Atmospheric Aurora Canvas for Liquid Glass Refraction */}

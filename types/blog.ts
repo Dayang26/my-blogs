@@ -31,5 +31,6 @@ export interface SearchIndexItem {
   readMinutes: number;
   series?: string | null;
   featured?: boolean;
+  plainSnippet?: string;
   searchText: string;
 }

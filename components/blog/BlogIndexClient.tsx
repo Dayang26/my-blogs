@@ -85,11 +85,11 @@ export default function BlogIndexClient({ posts, tags }: BlogIndexProps) {
     <div className="mx-auto flex w-full max-w-[920px] flex-col px-6 py-10 md:py-16">
       {/* Page Header */}
       <header className="mb-8 flex flex-col gap-3 px-1">
-        <div className="inline-flex w-fit items-center gap-2 rounded-full glass-pill px-3 py-1 font-mono text-[11px] font-medium text-[var(--accent)]">
+        <div className="inline-flex w-fit items-center gap-2 rounded-full glass-pill px-3.5 py-1 font-mono text-[11px] font-medium tracking-wider text-[var(--accent)] tabular-nums">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-          <span>Archive · {posts.length} 篇文章</span>
+          <span>[ ARCHIVE · {String(posts.length).padStart(2, '0')} POSTS ]</span>
         </div>
-        <h1 className="font-heading text-3xl font-bold tracking-tight text-balance text-[var(--text-primary)] md:text-4xl">
+        <h1 className="font-editorial text-4xl font-medium tracking-tight text-balance text-[var(--text-primary)] md:text-5xl">
           所有文章
         </h1>
         <p className="font-sans text-sm md:text-base text-[var(--text-secondary)]">
@@ -181,12 +181,12 @@ export default function BlogIndexClient({ posts, tags }: BlogIndexProps) {
             className="group flex flex-col gap-3 rounded-3xl glass-card glass-card-interactive p-6 animate-fade-in"
             style={{ animationDelay: `${index * 30}ms` }}
           >
-            <div className="flex items-center justify-between font-mono text-xs text-[var(--text-muted)]">
+            <div className="flex items-center justify-between font-mono text-xs text-[var(--text-muted)] tabular-nums">
               <span>{formatBlogDate(post.date)}</span>
               <span className="rounded-full bg-[var(--surface)]/70 px-2.5 py-0.5">{post.readMinutes} 分钟阅读</span>
             </div>
 
-            <h2 className="font-heading text-lg sm:text-xl font-bold text-balance text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--accent)]">
+            <h2 className="font-editorial text-xl sm:text-2xl font-medium text-balance text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--accent)]">
               {post.title}
             </h2>
 

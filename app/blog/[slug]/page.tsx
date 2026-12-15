@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import BlogPostClient from '@/components/blog/BlogPostClient';
-import { getAdjacentPosts, getBlogPosts, getPostBySlug, getRelatedPosts } from '@/lib/blog';
+import { getAdjacentPosts, getBlogPosts, getPostBySlug, getRelatedPosts, getSeriesPosts } from '@/lib/blog';
 
 export const dynamicParams = false;
 
@@ -51,6 +51,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   const { prev, next } = getAdjacentPosts(post.slug);
   const related = getRelatedPosts(post.slug);
+  const seriesPosts = getSeriesPosts(post.series);
 
-  return <BlogPostClient post={post} prev={prev} next={next} related={related} />;
+  return <BlogPostClient post={post} prev={prev} next={next} related={related} seriesPosts={seriesPosts} />;
 }

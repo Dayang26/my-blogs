@@ -22,6 +22,7 @@ type ParticleModeControlProps = {
   currentMode: ParticleMode;
   onToggle: () => void;
   onModeChange: (mode: ParticleMode) => void;
+  onReplayWipe?: () => void;
 };
 
 export function ParticleModeControl({
@@ -29,6 +30,7 @@ export function ParticleModeControl({
   currentMode,
   onToggle,
   onModeChange,
+  onReplayWipe,
 }: ParticleModeControlProps) {
   useEffect(() => {
     if (!enabled) return;
@@ -49,18 +51,31 @@ export function ParticleModeControl({
 
   if (!enabled) {
     return (
-      <button
-        type="button"
-        onClick={onToggle}
-        className="glass-button inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-medium text-[var(--text-secondary)] select-none"
-        title="开启背景流体粒子动效"
-      >
-        <span className="relative flex h-2 w-2 items-center justify-center" aria-hidden="true">
-          <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-50 blur-[2px]" />
-          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-        </span>
-        <span>开启粒子流光</span>
-      </button>
+      <div className="inline-flex items-center gap-1.5">
+        {onReplayWipe && (
+          <button
+            type="button"
+            onClick={onReplayWipe}
+            title="重播 3D 字体 Wipe 浮现动效"
+            aria-label="重播标题擦除动画"
+            className="glass-button inline-flex items-center gap-1 rounded-full px-3 py-1.5 font-mono text-[10.5px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] select-none"
+          >
+            <span>Wipe</span>
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onToggle}
+          className="glass-button inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-medium text-[var(--text-secondary)] select-none"
+          title="开启背景流体粒子穿插动效"
+        >
+          <span className="relative flex h-2 w-2 items-center justify-center" aria-hidden="true">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-50 blur-[2px]" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+          </span>
+          <span>开启粒子流光</span>
+        </button>
+      </div>
     );
   }
 

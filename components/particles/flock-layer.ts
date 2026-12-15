@@ -429,6 +429,7 @@ export class FlockLayer {
     })
 
     this.points = new Points(this.geometry, this.material)
+    this.points.renderOrder = 2
     scene.add(this.points)
   }
 
@@ -859,6 +860,10 @@ export class FlockLayer {
     this.angleAttr.needsUpdate = true
     this.material.uniforms.uTime!.value = this.elapsed
     this.material.uniforms.uIdleProgress!.value = idleProgress
+  }
+
+  public setVisible(visible: boolean) {
+    this.points.visible = visible
   }
 
   private disposed = false

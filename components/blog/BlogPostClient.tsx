@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { type PostEntity, type PostListItem } from '@/types/blog';
 import { formatBlogDate, getTagLabel } from '@/lib/blog-shared';
 import { MDXContent } from '@/components/mdx-content';
 import { TableOfContents } from './TableOfContents';
 import { BackToTop } from '@/components/ui/back-to-top';
+import { CopyMorphButton } from '@/components/ui/copy-morph-button';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import { giscusConfig } from '@/lib/giscus-config';
 
@@ -54,21 +55,21 @@ type BlogPostClientProps = {
   prev: PostListItem | null;
   next: PostListItem | null;
   related: PostListItem[];
+  seriesPosts?: PostListItem[];
 };
 
-export default function BlogPostClient({ post, prev, next, related }: BlogPostClientProps) {
-  const [copiedLink, setCopiedLink] = useState(false);
+export default function BlogPostClient({
+  post,
+  prev,
+  next,
+  related,
+  seriesPosts = [],
+}: BlogPostClientProps) {
   const { resolvedTheme } = useTheme();
-
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
-    } catch {
-      // ignore
-    }
-  };
+  const hasSeries = seriesPosts.length >= 2 && Boolean(post.series);
+  const currentSeriesIndex = hasSeries
+    ? seriesPosts.findIndex((item) => item.slug === post.slug) + 1
+    : 0;
 
   return (
     <div className="mx-auto flex w-full max-w-[1160px] justify-center px-4 sm:px-6 py-8 md:py-14">
@@ -86,39 +87,20 @@ export default function BlogPostClient({ post, prev, next, related }: BlogPostCl
             <span>返回文章列表</span>
           </Link>
 
-          <button
-            type="button"
-            onClick={handleCopyLink}
-            className="glass-button inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-sans text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          <CopyMorphButton
+            getText={() => (typeof window !== 'undefined' ? window.location.href : '')}
+            label="分享链接"
+            copiedLabel="已复制链接"
+            ariaLabel="复制本文链接"
             title="复制本文链接"
-          >
-            {copiedLink ? (
-              <>
-                <svg className="h-3.5 w-3.5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                </svg>
-                <span className="text-emerald-500">已复制链接</span>
-              </>
-            ) : (
-              <>
-                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
-                  />
-                </svg>
-                <span>分享链接</span>
-              </>
-            )}
-          </button>
+            className="glass-button px-3.5 py-1.5 font-sans text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          />
         </div>
 
         {/* Article Glass Surface */}
         <article className="flex flex-col rounded-3xl glass-card p-6 sm:p-10 md:p-12">
           {/* Metadata badges */}
-          <div className="mb-5 flex flex-wrap items-center gap-2.5 font-mono text-xs text-[var(--text-muted)]">
+          <div className="mb-5 flex flex-wrap items-center gap-2.5 font-mono text-xs text-[var(--text-muted)] tabular-nums">
             <div className="flex flex-wrap gap-1.5">
               {post.tags.map((tag) => (
                 <span
@@ -135,13 +117,52 @@ export default function BlogPostClient({ post, prev, next, related }: BlogPostCl
             <span>{post.readMinutes} 分钟阅读</span>
           </div>
 
-          <h1 className="mb-6 font-heading text-3xl font-bold tracking-tight text-balance text-[var(--text-primary)] sm:text-4xl md:text-[2.625rem] leading-[1.18]">
+          <h1 className="mb-6 font-editorial text-3xl font-medium tracking-tight text-balance text-[var(--text-primary)] sm:text-4xl md:text-[2.75rem] leading-[1.18]">
             {post.title}
           </h1>
 
           <p className="mb-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/75 px-5 py-4 font-sans text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] shadow-[inset_0_1px_0_var(--glass-specular-top)]">
             {post.excerpt}
           </p>
+
+          {hasSeries && (
+            <details className="mb-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/65 px-5 py-3.5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-mono text-xs font-medium text-[var(--text-primary)]">
+                <span className="flex items-center gap-2">
+                  <span className="text-[var(--accent)]">[ SERIES ]</span>
+                  <span>{post.series}</span>
+                </span>
+                <span className="text-[var(--text-muted)] tabular-nums">
+                  {currentSeriesIndex} / {seriesPosts.length} 篇
+                </span>
+              </summary>
+              <ol className="mt-3 flex flex-col gap-1 border-t border-[var(--border)] pt-3">
+                {seriesPosts.map((item, idx) => {
+                  const isCurrent = item.slug === post.slug;
+                  return (
+                    <li key={item.slug}>
+                      <Link
+                        href={`/blog/${item.slug}`}
+                        className={`flex items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-xs transition-colors ${
+                          isCurrent
+                            ? 'bg-[var(--accent-subtle)] font-semibold text-[var(--accent)]'
+                            : 'text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 truncate">
+                          <span className="font-mono text-[10.5px] opacity-70 tabular-nums">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <span className="truncate">{item.title}</span>
+                        </span>
+                        {isCurrent && <span className="font-mono text-[10px]">当前阅读</span>}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
+            </details>
+          )}
 
           <div
             className="mb-8 h-px w-full bg-gradient-to-r from-transparent via-[var(--border)] to-transparent"
@@ -220,7 +241,7 @@ export default function BlogPostClient({ post, prev, next, related }: BlogPostCl
           {giscusConfig.repoId && giscusConfig.categoryId ? (
             <Giscus
               {...giscusConfig}
-              theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
+              theme={resolvedTheme === 'dark' ? 'transparent_dark' : 'light'}
             />
           ) : (
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)]/60 p-6 text-center text-xs text-[var(--text-muted)]">
@@ -230,10 +251,8 @@ export default function BlogPostClient({ post, prev, next, related }: BlogPostCl
         </section>
       </div>
 
-      {/* Floating TOC on wide screens */}
-      <div className="hidden xl:block xl:w-64 xl:pl-8">
-        <TableOfContents />
-      </div>
+      {/* Responsive TOC (Desktop sidebar + Mobile floating pill) */}
+      <TableOfContents />
 
       {/* Back to top with circular progress */}
       <BackToTop />

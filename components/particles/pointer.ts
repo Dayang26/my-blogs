@@ -46,6 +46,19 @@ export class Pointer {
         this.rectCache = container.getBoundingClientRect()
       }
       const rect = this.rectCache
+      if (rect.width === 0 || rect.height === 0) return
+
+      const inside =
+        clientX >= rect.left &&
+        clientX <= rect.right &&
+        clientY >= rect.top &&
+        clientY <= rect.bottom
+
+      if (!inside) {
+        this.active = false
+        return
+      }
+
       this.rawX = ((clientX - rect.left) / rect.width) * 2 - 1
       this.rawY = -((clientY - rect.top) / rect.height) * 2 + 1
       this.active = true
@@ -89,11 +102,11 @@ export class Pointer {
       this.lastClientY = null
     }
 
-    container.addEventListener('mousemove', this.onMove, { passive: true })
-    container.addEventListener('mouseleave', this.onLeave)
-    container.addEventListener('touchmove', this.onTouchMove, { passive: true })
-    container.addEventListener('touchend', this.onTouchEnd)
-    container.addEventListener('touchcancel', this.onTouchEnd)
+    window.addEventListener('mousemove', this.onMove, { passive: true })
+    document.addEventListener('mouseleave', this.onLeave)
+    window.addEventListener('touchmove', this.onTouchMove, { passive: true })
+    window.addEventListener('touchend', this.onTouchEnd)
+    window.addEventListener('touchcancel', this.onTouchEnd)
     window.addEventListener('resize', this.onInvalidateRect, { passive: true })
     window.addEventListener('scroll', this.onInvalidateRect, { passive: true })
   }
@@ -153,11 +166,11 @@ export class Pointer {
   }
 
   dispose() {
-    this.container.removeEventListener('mousemove', this.onMove)
-    this.container.removeEventListener('mouseleave', this.onLeave)
-    this.container.removeEventListener('touchmove', this.onTouchMove)
-    this.container.removeEventListener('touchend', this.onTouchEnd)
-    this.container.removeEventListener('touchcancel', this.onTouchEnd)
+    window.removeEventListener('mousemove', this.onMove)
+    document.removeEventListener('mouseleave', this.onLeave)
+    window.removeEventListener('touchmove', this.onTouchMove)
+    window.removeEventListener('touchend', this.onTouchEnd)
+    window.removeEventListener('touchcancel', this.onTouchEnd)
     window.removeEventListener('resize', this.onInvalidateRect)
     window.removeEventListener('scroll', this.onInvalidateRect)
   }

@@ -171,6 +171,16 @@
   --font-sans: var(--font-body);
   --font-heading: var(--font-heading);
   --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif), "Songti SC", "Noto Serif SC", Georgia, serif;
+}
+
+.font-editorial {
+  font-family: var(--font-serif), "Songti SC", "Noto Serif SC", Georgia, serif;
+  font-size-adjust: from-font;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 html {
@@ -497,6 +507,170 @@ dialog.glass-dialog[open]::backdrop {
   }
 }
 
+/* ─── Lettra-inspired Blur-Morph Toggle ─── */
+.morph-swap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+.morph-swap > .morph-layer {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  transition:
+    opacity 0.22s var(--ease-apple),
+    transform 0.26s var(--ease-spring),
+    filter 0.22s var(--ease-apple);
+}
+
+.morph-layer-hidden {
+  opacity: 0;
+  transform: scale(0.72);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+.morph-layer-visible {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morph-swap > .morph-layer {
+    transition: opacity 0.15s ease;
+    filter: none;
+    transform: none;
+  }
+}
+
+/* ─── Right-Side Feathered Liquid Glass Drawer (Scroll-Snap + Top Layer) ─── */
+.glass-drawer {
+  --drawer-width: min(29rem, 90dvw);
+  --drawer-backdrop: 0;
+
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+  color: var(--text-primary);
+}
+
+.glass-drawer::backdrop {
+  background: rgba(5, 8, 17, 0.48);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: var(--drawer-backdrop);
+}
+
+.glass-drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: 100% var(--drawer-width);
+  width: 100%;
+  height: 100svh;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.glass-drawer-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glass-drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.glass-drawer-spacer {
+  height: 100svh;
+  scroll-snap-align: start;
+  scroll-initial-target: nearest;
+}
+
+.glass-drawer-sheet {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100svh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-align: end;
+  background: linear-gradient(155deg var(--in-oklab), var(--glass-overlay-start), var(--glass-overlay-end));
+  -webkit-backdrop-filter: blur(36px) saturate(200%);
+  backdrop-filter: blur(36px) saturate(200%);
+  border-left: 1px solid var(--glass-stroke);
+  box-shadow:
+    inset 1px 0 0 0 var(--glass-specular-top),
+    -24px 0 60px -16px rgba(5, 8, 17, 0.25);
+}
+
+/* Feathered light-edge glow along the drawer's left lip */
+.glass-drawer-sheet::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 3px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in oklab, var(--accent) 45%, white) 30%,
+    color-mix(in oklab, var(--accent) 35%, transparent) 70%,
+    transparent 100%
+  );
+  opacity: 0.55;
+}
+
+@property --drawer-backdrop {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@supports (animation-timeline: scroll()) {
+  .glass-drawer {
+    timeline-scope: --drawer-fade;
+    animation: fade-glass-drawer-backdrop linear both;
+    animation-timeline: --drawer-fade;
+  }
+
+  .glass-drawer-scroller {
+    scroll-timeline: --drawer-fade x;
+  }
+
+  @keyframes fade-glass-drawer-backdrop {
+    0% {
+      --drawer-backdrop: 0;
+    }
+    100% {
+      --drawer-backdrop: 1;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .glass-drawer-sheet {
+    background: Canvas;
+    border-left: 1px solid CanvasText;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 /* ─── MDX Content Styles ─── */
 .mdx-content {
   overflow-wrap: break-word;
@@ -590,6 +764,29 @@ dialog.glass-dialog[open]::backdrop {
   font-family: var(--font-mono);
   font-size: 0.875em;
   color: var(--accent);
+}
+
+/* Shiki / rehype-pretty-code Dual Theme Tokens */
+pre code span[style*="--shiki-light"] {
+  color: var(--shiki-light);
+}
+
+[data-theme="dark"] pre code span[style*="--shiki-dark"],
+.dark pre code span[style*="--shiki-dark"] {
+  color: var(--shiki-dark);
+}
+
+pre code [data-line] {
+  display: block;
+  padding-inline: 0.25rem;
+  margin-inline: -0.25rem;
+  border-radius: 0.25rem;
+}
+
+pre code [data-highlighted-line] {
+  background: var(--accent-subtle);
+  border-left: 2px solid var(--accent);
+  padding-left: calc(0.25rem - 2px);
 }
 
 /* Legacy WebKit Scrollbar Fallback */

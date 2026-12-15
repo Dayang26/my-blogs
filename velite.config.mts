@@ -3,6 +3,7 @@ import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import rehypePrettyCode from 'rehype-pretty-code';
+import rehypeSlug from 'rehype-slug';
 
 const posts = defineCollection({
   name: 'Post',
@@ -41,7 +42,19 @@ type I18nItem = {
   readMinutes: number;
   slug: string;
   code: string;
+  plain: string;
 };
+
+function stripMarkdownToPlain(raw: string): string {
+  return raw
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[#>*_`~|-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 function generateRssXml(
   posts: Array<{
@@ -80,18 +93,27 @@ ${itemsXml}
 </rss>`;
 }
 
+const mdxRehypePlugins = [
+  rehypeSlug,
+  [
+    rehypePrettyCode,
+    {
+      theme: {
+        light: 'github-light',
+        dark: 'github-dark',
+      },
+      keepBackground: false,
+    },
+  ],
+] as const;
+
 export default defineConfig({
   root: 'content',
   markdown: {
-    rehypePlugins: [
-      [
-        rehypePrettyCode,
-        {
-          theme: 'github-light',
-          keepBackground: false,
-        },
-      ],
-    ],
+    rehypePlugins: [...mdxRehypePlugins] as never,
+  },
+  mdx: {
+    rehypePlugins: [...mdxRehypePlugins] as never,
   },
   collections: { posts, postI18n },
   prepare: async (data) => {
@@ -116,6 +138,7 @@ export default defineConfig({
         readMinutes: item.readMinutes,
         slug,
         code: item.code,
+        plain: stripMarkdownToPlain(item.plain || ''),
       });
     }
 
@@ -131,6 +154,7 @@ export default defineConfig({
       excerpt: string;
       readMinutes: number;
       code: string;
+      plain: string;
     }> = [];
 
     for (const dirName of allDirs) {
@@ -170,12 +194,14 @@ export default defineConfig({
         excerpt: i18n.excerpt,
         readMinutes: i18n.readMinutes,
         code: i18n.code,
+        plain: i18n.plain,
       });
     }
 
     published.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
     const searchIndex = published.map((post) => {
+      const snippet = post.plain.slice(0, 600);
       return {
         slug: post.slug,
         title: post.title,
@@ -185,7 +211,8 @@ export default defineConfig({
         readMinutes: post.readMinutes,
         series: post.series,
         featured: post.featured,
-        searchText: [post.title, post.excerpt, ...post.tags].join(' ').toLowerCase(),
+        plainSnippet: snippet.slice(0, 180),
+        searchText: [post.title, post.excerpt, ...post.tags, snippet].join(' ').toLowerCase(),
       };
     });
 

@@ -9,7 +9,8 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   const { posts } = getBlogIndexData();
-  const latestPosts = posts.slice(0, 6);
+  const featuredPost = posts.find((p) => p.featured) || posts[0] || null;
+  const recentPosts = posts.filter((p) => p.slug !== featuredPost?.slug).slice(0, 6);
 
-  return <HomeClient posts={latestPosts} />;
+  return <HomeClient featuredPost={featuredPost} recentPosts={recentPosts} />;
 }

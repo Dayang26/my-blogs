@@ -62,6 +62,14 @@ export const getRelatedPosts = (slug: string, posts = sortedPosts, limit = 3) =>
     .map(({ post }) => stripCode(post));
 };
 
+export const getSeriesPosts = (series: string | null, posts = sortedPosts): PostListItem[] => {
+  if (!series) return [];
+  return posts
+    .filter((post) => post.series === series)
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    .map(stripCode);
+};
+
 export const getBlogIndexData = cache(() => {
   const posts: PostListItem[] = sortedPosts.map(stripCode);
   return {
